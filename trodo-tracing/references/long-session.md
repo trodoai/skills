@@ -79,5 +79,6 @@ def finish_job(job_id, result, ok=True):
 | `startRun` with no guaranteed `endRun` → row stuck `running` | `try/finally`, `onFinish` + `onError`, or a TTL sweeper |
 | `runId` not persisted / TTL shorter than the job | persist keyed by your job or session id; refresh the TTL on each touch |
 | `joinRun(undefined, …)` | silent no-op — assert the id before crossing a boundary |
+| Run evals miss spans appended by another worker | run evals score 30 s after `endRun`; a worker should `await trodo.flush()` after its last `joinRun` before reporting done, and the coordinator should `endRun` only after every worker reported (SDK ≥ 2.26.2 already flushes the *same* process's spans inside `endRun`) |
 | Using this for every turn of a chat | one `wrapAgent` per turn + `conversationId`; this pattern is for a *single* turn that spans requests |
 | Auto-instrumented / AI SDK spans missing on a `startRun` run | `startRun` does not activate context; run that work inside `joinRun(runId, …)`, or use `wrapAgent` if the run fits in one call stack |
